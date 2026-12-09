@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PIVEČKO">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-512.png">
+<title>PIVEČKO – kompas za najbližším pivom</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0d;--panel:#151311;--gold:#f6bd35;--gold2:#ffdf80;--muted:#a9a39a;--line:#4a3517;--green:#73d69a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) 17px env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% 0%,#30200d 0%,#11100e 37%,var(--bg) 75%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(100%,480px);margin:0 auto;padding:15px 0 25px}
+header{display:flex;align-items:center;justify-content:space-between;margin:5px 3px 14px}
+.brand{font-size:25px;font-weight:1000;letter-spacing:1.6px;color:var(--gold2);text-shadow:0 2px 15px #d8872c66}
+.tagline{font-size:11px;color:var(--muted);margin-top:3px}
+.status{font-size:10px;font-weight:900;letter-spacing:.7px;border:1px solid #6d552c;border-radius:30px;padding:8px 10px;color:var(--gold2);white-space:nowrap}
+.hero{height:150px;display:flex;justify-content:center;align-items:center;overflow:hidden;margin:0 auto 5px;position:relative}
+.hero img{height:190px;width:190px;object-fit:cover;object-position:center 25%;border-radius:50%;filter:drop-shadow(0 8px 22px #f4a51e44);mask-image:radial-gradient(circle,#000 58%,transparent 73%)}
+.headline{text-align:center;font-size:12px;letter-spacing:2px;color:var(--gold2);font-weight:900;margin:0 0 9px}
+.panel{background:linear-gradient(145deg,#211a11ee,#111214f5);border:1px solid #74501e88;border-radius:26px;padding:17px;box-shadow:0 18px 45px #0009,inset 0 1px #ffffff0b}
+.compass-wrap{display:flex;justify-content:center}
+.dial{width:min(76vw,310px);height:min(76vw,310px);position:relative;border-radius:50%;border:2px solid #c18b2d;background:radial-gradient(circle,#392811 0%,#1d1913 61%,#100e0b 63%);box-shadow:0 0 0 7px #f2b83a12,0 0 38px #f2a51c28,inset 0 0 35px #000}
+.dial:before{content:"";position:absolute;inset:17px;border-radius:50%;border:1px dashed #d9b66b55}
+.ticks{position:absolute;inset:0}
+.tick{position:absolute;left:calc(50% - 1px);top:7px;width:2px;height:8px;background:#a99a7c;transform-origin:1px 145px}
+.tick.major{height:14px;width:3px;background:var(--gold2)}
+.cardinal{position:absolute;font-size:13px;font-weight:1000;color:#e9dfca}
+.n{top:14px;left:50%;transform:translateX(-50%);color:var(--gold2)}
+.s{bottom:14px;left:50%;transform:translateX(-50%)}
+.e{right:15px;top:50%;transform:translateY(-50%)}
+.w{left:15px;top:50%;transform:translateY(-50%)}
+.needle{position:absolute;left:50%;top:50%;width:0;height:0;transform:translate(-50%,-50%);transition:transform .18s linear}
+.needle:before{content:"";position:absolute;left:-10px;top:-104px;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:99px solid var(--gold);filter:drop-shadow(0 3px 6px #000)}
+.needle:after{content:"";position:absolute;left:-7px;top:5px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:70px solid #d6d0c4}
+.hub{position:absolute;left:50%;top:50%;width:21px;height:21px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fff5ce,var(--gold) 55%,#6c3e08);border:2px solid #fff0c1;box-shadow:0 0 0 5px #0008}
+.compass-caption{text-align:center;color:var(--muted);font-size:11px;margin:12px 0 0;min-height:16px}
+.target{text-align:center;margin-top:16px}
+.eyebrow{font-size:10px;letter-spacing:2px;font-weight:900;color:var(--gold2)}
+.pubname{font-size:24px;line-height:1.15;font-weight:900;margin:7px 0 3px;overflow-wrap:anywhere}
+.distance{font-size:48px;line-height:1.1;font-weight:1000;letter-spacing:-2px;color:var(--gold);text-shadow:0 3px 22px #ffb52c33}
+.walk{font-size:13px;color:var(--muted);margin-top:3px}
+.primary{display:block;width:100%;margin-top:17px;border:0;border-radius:17px;padding:17px 14px;background:linear-gradient(180deg,#ffe27c,#f4ad19);color:#211605;font-size:15px;font-weight:1000;letter-spacing:.8px;box-shadow:0 7px 24px #e99c2738;cursor:pointer}
+.secondary{display:block;width:100%;margin-top:9px;border:1px solid #72552b;border-radius:15px;padding:12px;background:#ffffff08;color:#f5d58b;font-size:12px;font-weight:850;cursor:pointer}
+.message{font-size:12px;line-height:1.5;text-align:center;color:var(--muted);margin:12px 4px 0;min-height:18px}
+.footer{text-align:center;font-size:10px;line-height:1.5;color:#716b60;margin:16px 8px 0}
+.hidden{display:none!important}
+@media(min-height:850px){.hero{height:165px}.hero img{height:205px;width:205px}.dial{width:310px;height:310px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><div class="brand">PIVEČKO 🍺</div><div class="tagline">Tvoj kompas za najbližším pivom.</div></div>
+ <div class="status" id="gpsStatus">ČAKÁM NA GPS</div>
+</header>
+<div class="hero"><img src="./assets/mascot.png" alt="Veselý pivný maskot PIVEČKO"></div>
+<div class="headline">JEDEN KOMPAS. JEDEN CIEĽ. NAJBLIŽŠIE PIVO.</div>
+<section class="panel">
+ <div class="compass-wrap">
+  <div class="dial" aria-label="Kompas ukazujúci smer k najbližšiemu podniku">
+   <div class="ticks" id="ticks"></div>
+   <span class="cardinal n">N</span><span class="cardinal e">E</span><span class="cardinal s">S</span><span class="cardinal w">W</span>
+   <div class="needle" id="needle"></div><div class="hub"></div>
+  </div>
+ </div>
+ <div class="compass-caption" id="compassHint">Povoľ polohu a kompas, aby som našiel smer.</div>
+ <div class="target">
+  <div class="eyebrow">NAJBLIŽŠIE MIESTO S PONUKOU PIVA</div>
+  <div class="pubname" id="pubName">Čakám na tvoju polohu…</div>
+  <div class="distance" id="distance">--</div>
+  <div class="walk" id="walkTime">GPS zatiaľ nie je aktívne</div>
+ </div>
+ <button class="primary" id="navigate">↗ VEĎ MA ZA PIVOM</button>
+ <button class="secondary" id="enableCompass">POVOLIŤ KOMPAS</button>
+ <button class="secondary" id="refresh">↻ ZNOVU NÁJSŤ NAJBLIŽŠIE PIVO</button>
+</section>
+<div class="message" id="message" role="status">Poloha sa používa len na nájdenie najbližšieho podniku. Na vyhľadávanie je potrebný internet.</div>
+<div class="footer">Podniky vyhľadáva OpenStreetMap. Označenie podniku nezaručuje, že práve čapuje pivo alebo je otvorený. Šípka ukazuje priamy smer, nie trasu ulíc. Pri šoférovaní aplikáciu nepoužívaj.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+for(let i=0;i<72;i++){const t=document.createElement('i');t.className='tick'+(i%6===0?' major':'');t.style.transform=`rotate(${i*5}deg)`;$('ticks').appendChild(t)}
+let position=null,heading=0,headingAvailable=false,target=null,watch=null,busy=false,lastSearch=0;
+const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.nchc.org.tw/api/interpreter'];
+function haversine(a,b){const R=6371000,p1=a.lat*Math.PI/180,p2=b.lat*Math.PI/180,dp=(b.lat-a.lat)*Math.PI/180,dl=(b.lon-a.lon)*Math.PI/180;const x=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
+function bearing(a,b){const p1=a.lat*Math.PI/180,p2=b.lat*Math.PI/180,dl=(b.lon-a.lon)*Math.PI/180,y=Math.sin(dl)*Math.cos(p2),x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);return(Math.atan2(y,x)*180/Math.PI+360)%360}
+function fmt(m){return m<1000?`${Math.round(m)} m`:`${(m/1000).toFixed(2).replace('.',',')} km`}
+function updateCompass(){if(!position||!target)return;const b=bearing(position,target),relative=(b-heading+360)%360;$('needle').style.transform=`translate(-50%,-50%) rotate(${relative}deg)`;$('compassHint').textContent=headingAvailable?`Smer k cieľu ${Math.round(b)}° · kompas aktívny`:`Cieľ je v smere ${Math.round(b)}° od severu · povoľ kompas`;}
+function showMessage(s){$('message').textContent=s}
+function renderTarget(){if(!target){$('pubName').textContent='Zatiaľ som nič nenašiel';$('distance').textContent='--';$('walkTime').textContent='Skús obnoviť vyhľadávanie o chvíľu.';$('navigate').disabled=true;return}$('pubName').textContent=target.name;$('distance').textContent=fmt(target.distance);$('walkTime').textContent=`Približne ${Math.max(1,Math.round(target.distance/75))} min pešo`;$('navigate').disabled=false;updateCompass()}
+async function queryEndpoint(url,query){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);try{const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query),signal:controller.signal});if(!res.ok)throw Error(`HTTP ${res.status}`);return await res.json()}finally{clearTimeout(timer)}}
+async function findNearest(force=false){if(!position||busy||(!force&&Date.now()-lastSearch<60000))return;busy=true;lastSearch=Date.now();$('pubName').textContent='Hľadám najbližšie pivo…';showMessage('Prehľadávam OpenStreetMap v tvojom okolí.');const q=`[out:json][timeout:18];(nwr(around:6000,${position.lat},${position.lon})[amenity~"^(pub|bar|biergarten)$"];nwr(around:6000,${position.lat},${position.lon})[brewery~"."];);out center tags;`;let result=null,lastError=null;
+for(const url of endpoints){try{result=await queryEndpoint(url,q);break}catch(e){lastError=e}}
+if(!result){showMessage('Mapová služba momentálne neodpovedá. Skontroluj internet a skús obnoviť.');$('pubName').textContent='Vyhľadávanie sa nepodarilo';busy=false;return}
+const list=(result.elements||[]).map(el=>{const tags=el.tags||{},lat=el.lat??el.center?.lat,lon=el.lon??el.center?.lon;if(typeof lat!=='number'||typeof lon!=='number')return null;const d=haversine(position,{lat,lon});return{lat,lon,distance:d,name:tags.name||tags['name:sk']||tags.brand||'Podnik bez názvu'}}).filter(x=>x&&x.distance<=6000).sort((a,b)=>a.distance-b.distance);
+const unique=[];const seen=new Set();for(const p of list){const key=`${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;if(!seen.has(key)){seen.add(key);unique.push(p)}}
+target=unique[0]||null;renderTarget();showMessage(target?'Našiel som najbližší podnik označený v OpenStreetMap. Dostupnosť piva si over priamo na mieste.':'V okruhu 6 km sa nenašiel podnik označený ako pub, bar alebo piváreň.');busy=false}
+function startGPS(){if(!navigator.geolocation){showMessage('Tento prehliadač nepodporuje GPS.');return}$('gpsStatus').textContent='HĽADÁM GPS';watch=navigator.geolocation.watchPosition(pos=>{const next={lat:pos.coords.latitude,lon:pos.coords.longitude};const moved=!position||haversine(position,next)>45;position=next;$('gpsStatus').textContent='GPS AKTÍVNE';if(moved)findNearest(true);else updateCompass()},err=>{$('gpsStatus').textContent='GPS CHYBA';showMessage(err.code===1?'Povoľ prístup k polohe v nastaveniach iPhonu.':'Nepodarilo sa získať polohu. Skontroluj GPS a skús znova.')},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
+async function enableCompass(){try{if(!('DeviceOrientationEvent'in window))throw Error('Toto zariadenie neposkytuje kompas.');if(typeof DeviceOrientationEvent.requestPermission==='function'){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw Error('Povolenie kompasu nebolo udelené.')}window.addEventListener('deviceorientation',e=>{let h;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(e.alpha!==null)h=(360-e.alpha)%360;else return;heading=h;headingAvailable=true;updateCompass()},{capture:true});$('enableCompass').textContent='KOMPAS POVOLENÝ ✓';showMessage('Kompas je povolený. Drž telefón vodorovne a mimo magnetov.')}catch(e){showMessage(e.message||'Kompas sa nepodarilo spustiť.')}}
+function navigate(){if(!target){showMessage('Najprv musím nájsť najbližší podnik.');return}location.href=`https://maps.apple.com/?daddr=${target.lat},${target.lon}&dirflg=w&q=${encodeURIComponent(target.name)}`}
+$('enableCompass').addEventListener('click',enableCompass);$('navigate').addEventListener('click',navigate);$('refresh').addEventListener('click',()=>{lastSearch=0;if(position)findNearest(true);else startGPS()});startGPS();
+</script>
+</body></html>
