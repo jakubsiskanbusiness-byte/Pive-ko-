@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PIVEČKO">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-512.png">
+<title>PIVEČKO – kompas za najbližším pivom</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0d;--panel:#151311;--gold:#f6bd35;--gold2:#ffdf80;--muted:#a9a39a;--line:#4a3517;--green:#73d69a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) 17px env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% 0%,#30200d 0%,#11100e 37%,var(--bg) 75%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(100%,480px);margin:0 auto;padding:15px 0 25px}
+header{display:flex;align-items:center;justify-content:space-between;margin:5px 3px 14px}
+.brand{font-size:25px;font-weight:1000;letter-spacing:1.6px;color:var(--gold2);text-shadow:0 2px 15px #d8872c66}
+.tagline{font-size:11px;color:var(--muted);margin-top:3px}
+.status{font-size:10px;font-weight:900;letter-spacing:.7px;border:1px solid #6d552c;border-radius:30px;padding:8px 10px;color:var(--gold2);white-space:nowrap}
+.hero{height:150px;display:flex;justify-content:center;align-items:center;overflow:hidden;margin:0 auto 5px;position:relative}
+.hero{font-size:82px;filter:drop-shadow(0 8px 22px #f4a51e55);height:112px}
+.headline{text-align:center;font-size:12px;letter-spacing:2px;color:var(--gold2);font-weight:900;margin:0 0 9px}
+.panel{background:linear-gradient(145deg,#211a11ee,#111214f5);border:1px solid #74501e88;border-radius:26px;padding:17px;box-shadow:0 18px 45px #0009,inset 0 1px #ffffff0b}
+.compass-wrap{display:flex;justify-content:center}
+.arrow-stage{width:min(72vw,280px);height:min(72vw,280px);display:grid;place-items:center;position:relative;border-radius:50%;border:2px solid #c18b2d;background:radial-gradient(circle,#392811 0%,#1d1913 66%,#100e0b 68%);box-shadow:0 0 0 7px #f2b83a12,0 0 38px #f2a51c28,inset 0 0 35px #000;}
+.arrow-stage:before{content:"N";position:absolute;top:15px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:1000;color:var(--gold2)}
+.arrow{width:0;height:0;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:transform .12s linear;filter:drop-shadow(0 5px 10px #000b)}
+.arrow:before{content:"";position:absolute;left:-23px;top:-104px;border-left:23px solid transparent;border-right:23px solid transparent;border-bottom:112px solid var(--gold2)}
+.arrow:after{content:"";position:absolute;left:-9px;top:-58px;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:65px solid #f6a900}
+.arrow-core{position:absolute;left:50%;top:50%;width:17px;height:17px;border-radius:50%;transform:translate(-50%,-50%);background:var(--gold);border:2px solid #fff0c1;box-shadow:0 0 0 5px #0008}
+.compass-caption{text-align:center;color:var(--muted);font-size:11px;margin:12px 0 0;min-height:16px}
+.target{text-align:center;margin-top:16px}
+.eyebrow{font-size:10px;letter-spacing:2px;font-weight:900;color:var(--gold2)}
+.pubname{font-size:24px;line-height:1.15;font-weight:900;margin:7px 0 3px;overflow-wrap:anywhere}
+.distance{font-size:48px;line-height:1.1;font-weight:1000;letter-spacing:-2px;color:var(--gold);text-shadow:0 3px 22px #ffb52c33}
+.walk{font-size:13px;color:var(--muted);margin-top:3px}
+.primary{display:block;width:100%;margin-top:17px;border:0;border-radius:17px;padding:17px 14px;background:linear-gradient(180deg,#ffe27c,#f4ad19);color:#211605;font-size:15px;font-weight:1000;letter-spacing:.8px;box-shadow:0 7px 24px #e99c2738;cursor:pointer}
+.secondary{display:block;width:100%;margin-top:9px;border:1px solid #72552b;border-radius:15px;padding:12px;background:#ffffff08;color:#f5d58b;font-size:12px;font-weight:850;cursor:pointer}
+.message{font-size:12px;line-height:1.5;text-align:center;color:var(--muted);margin:12px 4px 0;min-height:18px}
+.footer{text-align:center;font-size:10px;line-height:1.5;color:#716b60;margin:16px 8px 0}
+.hidden{display:none!important}
+@media(min-height:850px){.hero{height:165px}.hero img{height:205px;width:205px}.dial{width:310px;height:310px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><div class="brand">PIVEČKO 🍺</div><div class="tagline">Tvoj kompas za najbližším pivom.</div></div>
+ <div class="status" id="gpsStatus">ČAKÁM NA GPS</div>
+</header>
+<div class="hero" aria-label="Pivný maskot">🍺</div>
+<div class="headline">JEDEN KOMPAS. JEDEN CIEĽ. NAJBLIŽŠIE PIVO.</div>
+<section class="panel">
+ <div class="compass-wrap">
+  <div class="arrow-stage" aria-label="Živá šípka smerujúca k najbližšiemu podniku">
+   <div class="arrow" id="needle"></div><div class="arrow-core"></div>
+  </div>
+ </div>
+ <div class="compass-caption" id="compassHint">Povoľ polohu a kompas, aby som našiel smer.</div>
+ <div class="target">
+  <div class="eyebrow">NAJBLIŽŠÍ PODNIK</div>
+  <div class="pubname" id="pubName">Čakám na tvoju polohu…</div>
+  <div class="distance" id="distance">--</div>
+  <div class="walk" id="walkTime">GPS zatiaľ nie je aktívne</div>
+ </div>
+ <button class="primary" id="navigate">↗ VEĎ MA ZA PIVOM</button>
+ <button class="secondary" id="enableCompass">POVOLIŤ KOMPAS</button>
+ <button class="secondary" id="refresh">↻ ZNOVU NÁJSŤ NAJBLIŽŠIE PIVO</button>
+</section>
+<div class="message" id="message" role="status">Poloha sa používa len na nájdenie najbližšieho podniku. Na vyhľadávanie je potrebný internet.</div>
+<div class="footer">Podniky vyhľadáva OpenStreetMap. Otvorenosť sa vyhodnocuje len z evidovaných otváracích hodín; chýbajúce alebo zložité hodiny označíme ako neoverené. Ponuka piva v reštaurácii či kaviarni nemusí byť potvrdená. Šípka ukazuje priamy smer, nie trasu ulíc. Pri šoférovaní aplikáciu nepoužívaj.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let position=null,heading=0,headingAvailable=false,target=null,watch=null,busy=false,lastSearch=0,lastFix=null,searchTimer=null,orientationHandler=null;
+const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.nchc.org.tw/api/interpreter'];
+const SEARCH_RADIUS=10000;
+function haversine(a,b){const R=6371000,p1=a.lat*Math.PI/180,p2=b.lat*Math.PI/180,dp=(b.lat-a.lat)*Math.PI/180,dl=(b.lon-a.lon)*Math.PI/180,x=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
+function bearing(a,b){const p1=a.lat*Math.PI/180,p2=b.lat*Math.PI/180,dl=(b.lon-a.lon)*Math.PI/180,y=Math.sin(dl)*Math.cos(p2),x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);return(Math.atan2(y,x)*180/Math.PI+360)%360}
+function fmt(m){return m<1000?`${Math.round(m)} m`:`${(m/1000).toFixed(2).replace('.',',')} km`}
+function updateCompass(){if(!position||!target)return;const b=bearing(position,target),relative=(b-heading+360)%360;$('needle').style.transform=`translate(-50%,-50%) rotate(${relative}deg)`;$('compassHint').textContent=headingAvailable?`Smer k podniku · azimut ${Math.round(b)}°`:`Cieľ je ${Math.round(b)}° od severu · čakám na kompas`}
+function showMessage(s){$('message').textContent=s}
+function openingState(raw){
+ if(!raw)return 'unknown'; const v=raw.trim(); if(v==='24/7')return 'open';
+ // Conservative parser for common weekly OSM schedules. Complex rules stay unverified.
+ const now=new Date(),day=['Su','Mo','Tu','We','Th','Fr','Sa'][now.getDay()],mins=now.getHours()*60+now.getMinutes();
+ const dayMap={Mo:1,Tu:2,We:3,Th:4,Fr:5,Sa:6,Su:0}; let matched=false,open=false;
+ for(const part of v.split(';').map(x=>x.trim())){
+  if(!part)continue; const m=part.match(/^((?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?(?:,(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)*)\s+(.+)$/);
+  if(!m)continue; const days=[];
+  for(const token of m[1].split(',')){const z=token.split('-');if(z.length===1)days.push(dayMap[z[0]]);else{let n=dayMap[z[0]],last=dayMap[z[1]];for(let i=0;i<7;i++){days.push(n);if(n===last)break;n=(n+1)%7}}}
+  if(!days.includes(now.getDay()))continue; matched=true; const hours=m[2]; if(hours==='off'||hours==='closed')continue;
+  const ranges=[...hours.matchAll(/(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})/g)]; if(!ranges.length){matched=false;continue}
+  for(const r of ranges){const a=Number(r[1])*60+Number(r[2]),b=Number(r[3])*60+Number(r[4]);if((b>=a&&mins>=a&&mins<b)||(b<a&&(mins>=a||mins<b)))open=true}
+ }
+ return !matched?'unknown':open?'open':'closed';
+}
+function renderTarget(){if(!target){$('pubName').textContent='Zatiaľ som nič nenašiel';$('distance').textContent='--';$('walkTime').textContent='Skús obnoviť vyhľadávanie.';$('navigate').disabled=true;return}$('pubName').textContent=target.name;$('distance').textContent=fmt(haversine(position,target));$('walkTime').textContent=`${target.openLabel} · približne ${Math.max(1,Math.round(haversine(position,target)/70))} min pešo`;$('navigate').disabled=false;updateCompass()}
+async function queryEndpoint(url,query){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+ try{
+  const res=await fetch(url,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:new URLSearchParams({data:query}),cache:'no-store',signal:controller.signal});
+  if(!res.ok)throw Error(`HTTP ${res.status}`);
+  const data=await res.json();
+  if(!Array.isArray(data.elements))throw Error('Neplatná odpoveď mapového servera');
+  return data.elements;
+ }finally{clearTimeout(timer)}
+}
+function buildQuery(p,radius){return`[out:json][timeout:20];(nwr(around:${radius},${p.lat},${p.lon})[amenity~"^(pub|bar|restaurant|cafe)$"];nwr(around:${radius},${p.lat},${p.lon})[leisure=biergarten];nwr(around:${radius},${p.lat},${p.lon})[craft=brewery];nwr(around:${radius},${p.lat},${p.lon})[microbrewery=yes];);out center tags;`}
+async function findNearest(force=false){
+ if(!position||busy||(!force&&Date.now()-lastSearch<90000))return;
+ busy=true;lastSearch=Date.now();const searchPosition={...position};
+ $('pubName').textContent='Hľadám podniky v tvojom okolí…';$('distance').textContent='…';$('walkTime').textContent='Skúšam mapové servery postupne';$('navigate').disabled=true;
+ showMessage('Vyhľadávam podniky do vzdialenosti 10 km. Ak jeden mapový server neodpovie, skúsim ďalší.');
+ const q=buildQuery(searchPosition,SEARCH_RADIUS);let all=[],usedServer='',errors=[];
+ try{
+  for(const url of endpoints){
+   try{all=await queryEndpoint(url,q);usedServer=new URL(url).hostname;break}
+   catch(err){errors.push(`${new URL(url).hostname}: ${err?.name==='AbortError'?'časový limit':(err?.message||'chyba')}`)}
+  }
+  const byId=new Map();for(const el of all){const key=`${el.type}/${el.id}`;if(!byId.has(key))byId.set(key,el)}
+  const list=[...byId.values()].map(el=>{
+   const tags=el.tags||{},lat=el.lat??el.center?.lat,lon=el.lon??el.center?.lon;
+   if(typeof lat!=='number'||typeof lon!=='number')return null;
+   const d=haversine(searchPosition,{lat,lon});let kind='Podnik';
+   if(tags.amenity==='pub')kind='Krčma / pub';else if(tags.amenity==='bar')kind='Bar';else if(tags.amenity==='restaurant')kind='Reštaurácia';else if(tags.amenity==='cafe')kind='Kaviareň';else if(tags.leisure==='biergarten')kind='Pivná záhrada';else if(tags.craft==='brewery'||tags.microbrewery==='yes')kind='Pivovar';
+   const state=openingState(tags.opening_hours);
+   const beerConfirmed=tags['drink:beer']==='yes'||tags['serves:beer']==='yes'||tags.beer==='yes'||['pub','bar'].includes(tags.amenity)||tags.leisure==='biergarten'||tags.craft==='brewery'||tags.microbrewery==='yes';
+   const priority=beerConfirmed?0:(tags.amenity==='restaurant'?1:2);
+   return{lat,lon,distance:d,name:tags.name||tags['name:sk']||tags.brand||kind,kind,state,beerConfirmed,priority,openLabel:state==='open'?'OTVORENÉ podľa uvedených hodín':state==='closed'?'ZATVORENÉ podľa uvedených hodín':'OTVÁRACIE HODINY NEOVERENÉ',hours:tags.opening_hours||''};
+  }).filter(x=>x&&x.distance<=SEARCH_RADIUS);
+  const unique=[],seen=new Set();for(const p of list){const key=`${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;if(!seen.has(key)){seen.add(key);unique.push(p)}}
+  const open=unique.filter(x=>x.state==='open').sort((a,b)=>a.priority-b.priority||a.distance-b.distance),unknown=unique.filter(x=>x.state==='unknown').sort((a,b)=>a.priority-b.priority||a.distance-b.distance),closed=unique.filter(x=>x.state==='closed');
+  target=open[0]||unknown[0]||null;
+  if(target){
+   renderTarget();
+   showMessage(`${open.length} otvorených podľa evidovaných hodín · ${unknown.length} s neoverenými hodinami · ${closed.length} zatvorených. Zdroj: ${usedServer}. ${target.beerConfirmed?'Pivo je pri tomto type podniku pravdepodobné alebo evidované.':'Ponuka piva nie je v mapových údajoch potvrdená.'} ${target.state==='open'?'Vybral som najbližší evidovaný otvorený podnik.':'Otváracie hodiny nie sú overené, preto zobrazujem najbližší vhodný podnik.'}`);
+  }else{
+   target=null;renderTarget();
+   if(!usedServer)showMessage('Žiadny mapový server neodpovedal. Skontroluj internet. Technické chyby: '+errors.join(' | '));
+   else showMessage(`Server ${usedServer} odpovedal, ale v okruhu 10 km nemá zaevidované vhodné podniky. Skús neskôr alebo v inom okolí; databáza OpenStreetMap nemusí byť úplná.`);
+  }
+ }catch(err){target=null;renderTarget();showMessage('Vyhľadávanie zlyhalo: '+(err?.message||'neznáma chyba')+'. Skús tlačidlo Znovu nájsť.');}
+ finally{busy=false}
+}
+function scheduleSearch(){clearTimeout(searchTimer);searchTimer=setTimeout(()=>findNearest(true),1200)}
+function startGPS(){if(!navigator.geolocation){showMessage('Tento prehliadač nepodporuje GPS.');return}$('gpsStatus').textContent='HĽADÁM GPS';if(watch!==null)navigator.geolocation.clearWatch(watch);watch=navigator.geolocation.watchPosition(pos=>{const next={lat:pos.coords.latitude,lon:pos.coords.longitude};const moved=!lastFix||haversine(lastFix,next)>80;position=next;if(moved){lastFix=next;scheduleSearch()}else if(target)renderTarget();$('gpsStatus').textContent='GPS AKTÍVNE'},err=>{$('gpsStatus').textContent='GPS CHYBA';showMessage(err.code===1?'Povoľ prístup k polohe pre túto stránku v nastaveniach iPhonu.':'Nepodarilo sa získať GPS polohu. Skontroluj povolenia a skús znova.')},{enableHighAccuracy:true,maximumAge:3000,timeout:25000})}
+async function enableCompass(){try{if(!('DeviceOrientationEvent'in window))throw Error('Toto zariadenie neposkytuje kompas.');if(typeof DeviceOrientationEvent.requestPermission==='function'){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw Error('Povolenie kompasu nebolo udelené.')}if(orientationHandler)window.removeEventListener('deviceorientation',orientationHandler,true);orientationHandler=e=>{let h;if(typeof e.webkitCompassHeading==='number'){h=e.webkitCompassHeading}else if(e.absolute===true&&e.alpha!==null){h=(360-e.alpha)%360}else{return}heading=h;headingAvailable=true;updateCompass()};window.addEventListener('deviceorientation',orientationHandler,true);$('enableCompass').textContent='KOMPAS POVOLENÝ ✓';showMessage('Kompas povolený. Ak sa šípka nehýbe, skús vypnúť a znova zapnúť kompas. Drž telefón vodorovne.') }catch(e){showMessage(e.message||'Kompas sa nepodarilo spustiť.')}}
+function navigate(){if(!target){showMessage('Najprv musím nájsť podnik.');return}location.href=`https://maps.apple.com/?daddr=${target.lat},${target.lon}&dirflg=w&q=${encodeURIComponent(target.name)}`}
+$('enableCompass').addEventListener('click',enableCompass);$('navigate').addEventListener('click',navigate);$('refresh').addEventListener('click',()=>{lastSearch=0;if(position)findNearest(true);else startGPS()});startGPS();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("PIVEČKO offline režim:", err)));
+}
+</script>
+</body></html>
