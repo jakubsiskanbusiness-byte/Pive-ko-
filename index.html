@@ -100,14 +100,16 @@ function openingState(raw){
 }
 function renderTarget(){if(!target){$('pubName').textContent='Zatiaľ som nič nenašiel';$('distance').textContent='--';$('walkTime').textContent='Skús obnoviť vyhľadávanie.';$('navigate').disabled=true;return}$('pubName').textContent=target.name;$('distance').textContent=fmt(haversine(position,target));$('walkTime').textContent=`${target.openLabel} · približne ${Math.max(1,Math.round(haversine(position,target)/70))} min pešo`;$('navigate').disabled=false;updateCompass()}
 async function queryEndpoint(url,query){
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
  try{
-  const res=await fetch(url,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:new URLSearchParams({data:query}),cache:'no-store',signal:controller.signal});
+  // GET avoids POST preflight/CORS failures in mobile Safari and embedded PWA browsers.
+  const requestUrl=url+'?data='+encodeURIComponent(query);
+  const res=await fetch(requestUrl,{method:'GET',headers:{'Accept':'application/json'},cache:'no-store',mode:'cors',signal:controller.signal});
   if(!res.ok)throw Error(`HTTP ${res.status}`);
   const body=await res.text();
   let data;
   try { data=JSON.parse(body); }
-  catch { throw Error(body.trim().startsWith('<')?'Server vrátil XML/chybovú stránku namiesto JSON (pravdepodobne preťaženie alebo limit).':'Server vrátil neplatnú JSON odpoveď.'); }
+  catch { throw Error(body.trim().startsWith('<')?'Server vrátil HTML/XML namiesto JSON.':'Server vrátil neplatnú JSON odpoveď.'); }
   if(!Array.isArray(data.elements))throw Error('Odpoveď mapového servera neobsahuje zoznam podnikov');
   return data.elements;
  }finally{clearTimeout(timer)}
@@ -143,7 +145,7 @@ async function findNearest(force=false){
    showMessage(`${open.length} otvorených podľa evidovaných hodín · ${unknown.length} s neoverenými hodinami · ${closed.length} zatvorených. Zdroj: ${usedServer}. ${target.beerConfirmed?'Pivo je pri tomto type podniku pravdepodobné alebo evidované.':'Ponuka piva nie je v mapových údajoch potvrdená.'} ${target.state==='open'?'Vybral som najbližší evidovaný otvorený podnik.':'Otváracie hodiny nie sú overené, preto zobrazujem najbližší vhodný podnik.'}`);
   }else{
    target=null;renderTarget();
-   if(!usedServer)showMessage('Žiadny mapový server neodpovedal. Skontroluj internet. Technické chyby: '+errors.join(' | '));
+   if(!usedServer)showMessage('Mapové servery momentálne neodpovedajú alebo blokujú spojenie z aplikácie. Skontroluj internet a skús to o chvíľu. Technické chyby: '+errors.join(' | '));
    else showMessage(`Server ${usedServer} odpovedal, ale v okruhu 10 km nemá zaevidované vhodné podniky. Skús neskôr alebo v inom okolí; databáza OpenStreetMap nemusí byť úplná.`);
   }
  }catch(err){target=null;renderTarget();showMessage('Vyhľadávanie zlyhalo: '+(err?.message||'neznáma chyba')+'. Skús tlačidlo Znovu nájsť.');}
