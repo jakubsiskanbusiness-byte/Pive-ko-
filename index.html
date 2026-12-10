@@ -122,10 +122,19 @@ async function findNearest(force=false){
  showMessage('Vyhľadávam podniky do vzdialenosti 10 km. Ak jeden mapový server neodpovie, skúsim ďalší.');
  const q=buildQuery(searchPosition,SEARCH_RADIUS);let all=[],usedServer='',errors=[];
  try{
-  for(const url of endpoints){
-   try{all=await queryEndpoint(url,q);usedServer=new URL(url).hostname;break}
-   catch(err){errors.push(`${new URL(url).hostname}: ${err?.name==='AbortError'?'časový limit':(err?.message||'chyba')}`)}
+  const results=await Promise.allSettled(endpoints.map(async url=>({url,elements:await queryEndpoint(url,q)})));
+  const successful=[];
+  for(let i=0;i<results.length;i++){
+   const result=results[i];
+   if(result.status==='fulfilled'){
+    successful.push(result.value.url);
+    all.push(...result.value.elements);
+   }else{
+    const url=endpoints[i],err=result.reason;
+    errors.push(`${new URL(url).hostname}: ${err?.name==='AbortError'?'časový limit':(err?.message||'chyba')}`);
+   }
   }
+  usedServer=successful.map(url=>new URL(url).hostname).join(', ');
   const byId=new Map();for(const el of all){const key=`${el.type}/${el.id}`;if(!byId.has(key))byId.set(key,el)}
   const list=[...byId.values()].map(el=>{
    const tags=el.tags||{},lat=el.lat??el.center?.lat,lon=el.lon??el.center?.lon;
@@ -134,15 +143,17 @@ async function findNearest(force=false){
    if(tags.amenity==='pub')kind='Krčma / pub';else if(tags.amenity==='bar')kind='Bar';else if(tags.amenity==='restaurant')kind='Reštaurácia';else if(tags.amenity==='cafe')kind='Kaviareň';else if(tags.leisure==='biergarten')kind='Pivná záhrada';else if(tags.craft==='brewery'||tags.microbrewery==='yes')kind='Pivovar';
    const state=openingState(tags.opening_hours);
    const beerConfirmed=tags['drink:beer']==='yes'||tags['serves:beer']==='yes'||tags.beer==='yes'||['pub','bar'].includes(tags.amenity)||tags.leisure==='biergarten'||tags.craft==='brewery'||tags.microbrewery==='yes';
-   const priority=beerConfirmed?0:(tags.amenity==='restaurant'?1:2);
+   const priority=tags.amenity==='pub'||tags.amenity==='bar'?0:tags.leisure==='biergarten'?1:(tags.craft==='brewery'||tags.microbrewery==='yes')?2:tags.amenity==='restaurant'?3:4;
    return{lat,lon,distance:d,name:tags.name||tags['name:sk']||tags.brand||kind,kind,state,beerConfirmed,priority,openLabel:state==='open'?'OTVORENÉ podľa uvedených hodín':state==='closed'?'ZATVORENÉ podľa uvedených hodín':'OTVÁRACIE HODINY NEOVERENÉ',hours:tags.opening_hours||''};
   }).filter(x=>x&&x.distance<=SEARCH_RADIUS);
   const unique=[],seen=new Set();for(const p of list){const key=`${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;if(!seen.has(key)){seen.add(key);unique.push(p)}}
-  const open=unique.filter(x=>x.state==='open').sort((a,b)=>a.priority-b.priority||a.distance-b.distance),unknown=unique.filter(x=>x.state==='unknown').sort((a,b)=>a.priority-b.priority||a.distance-b.distance),closed=unique.filter(x=>x.state==='closed');
-  target=open[0]||unknown[0]||null;
+  const open=unique.filter(x=>x.state==='open'),unknown=unique.filter(x=>x.state==='unknown'),closed=unique.filter(x=>x.state==='closed');
+  const preferred=unique.filter(x=>x.priority<=2).sort((a,b)=>a.distance-b.distance);
+  const fallback=unique.filter(x=>x.priority>2).sort((a,b)=>a.distance-b.distance);
+  target=preferred[0]||fallback[0]||null;
   if(target){
    renderTarget();
-   showMessage(`${open.length} otvorených podľa evidovaných hodín · ${unknown.length} s neoverenými hodinami · ${closed.length} zatvorených. Zdroj: ${usedServer}. ${target.beerConfirmed?'Pivo je pri tomto type podniku pravdepodobné alebo evidované.':'Ponuka piva nie je v mapových údajoch potvrdená.'} ${target.state==='open'?'Vybral som najbližší evidovaný otvorený podnik.':'Otváracie hodiny nie sú overené, preto zobrazujem najbližší vhodný podnik.'}`);
+   showMessage(`Najbližší podnik podľa kategórie a vzdialenosti. ${open.length} otvorených podľa evidovaných hodín · ${unknown.length} s neoverenými hodinami · ${closed.length} zatvorených. Zdroje: ${usedServer}. ${target.beerConfirmed?'Pivo je pri tomto type podniku pravdepodobné alebo evidované.':'Ponuka piva nie je v mapových údajoch potvrdená.'} ${target.state==='open'?'Podľa mapy je otvorený.':target.state==='closed'?'Podľa mapy je zatvorený.':'Otváracie hodiny nie sú overené.'}`);
   }else{
    target=null;renderTarget();
    if(!usedServer)showMessage('Mapové servery momentálne neodpovedajú alebo blokujú spojenie z aplikácie. Skontroluj internet a skús to o chvíľu. Technické chyby: '+errors.join(' | '));
